@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Employee Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/common.js"></script>
+</head>
+<body class="p-4 md:p-6">
+  <div class="blob w-72 h-72 bg-emerald-300 -top-20 -right-16"></div>
+  <div class="blob w-80 h-80 bg-teal-200 bottom-0 -left-20" style="animation-delay:-4s"></div>
+
+  <div class="max-w-6xl mx-auto">
+    <!-- Header -->
+    <div class="card fade-up p-5 mb-5 flex flex-wrap gap-3 justify-between items-center">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-bold text-emerald-800">Employee Management</h1>
+        <p id="userEmail" class="text-sm text-gray-500"></p>
+      </div>
+      <button id="logoutBtn" class="btn btn-soft">Logout</button>
+    </div>
+
+    <!-- Search + Add -->
+    <div class="fade-up flex flex-wrap gap-3 mb-5" style="animation-delay:.1s">
+      <input id="search" placeholder="🔍  Search by name, email, department, position..."
+        class="input-pink flex-1 min-w-[220px]" />
+      <span id="count" class="self-center text-sm text-emerald-700 bg-emerald-100 rounded-full px-4 py-2">0 employees</span>
+      <button id="addBtn" class="btn btn-primary">+ Add Employee</button>
+    </div>
+
+    <!-- Table -->
+      <!-- Table -->
+    <div class="card fade-up" style="animation-delay:.2s">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left">
+          <thead class="table-head text-sm">
+            <tr>
+              <th class="px-4 py-3">Employee</th>
+              <th class="px-4 py-3">Phone</th>
+              <th class="px-4 py-3">Department / Position</th>
+              <th class="px-4 py-3">Salary</th>
+              <th class="px-4 py-3">Joined</th>
+              <th class="px-4 py-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div id="pagination" class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-emerald-100"></div>
+    </div>
+  </div>
+
+  <!-- Add / Edit modal -->
+  <div id="formModal" class="overlay hidden">
+    <form id="empForm" class="card pop-in p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4" novalidate>
+      <h2 id="formTitle" class="md:col-span-2 text-xl font-semibold text-emerald-800">Add Employee</h2>
+      <div><label class="block text-sm text-gray-500 mb-1">Full Name *</label>
+        <input id="name" class="input-pink" /></div>
+      <div><label class="block text-sm text-gray-500 mb-1">Email *</label>
+        <input id="email" type="email" class="input-pink" /></div>
+      <div><label class="block text-sm text-gray-500 mb-1">Phone</label>
+        <input id="phone" class="input-pink" /></div>
+      <div><label class="block text-sm text-gray-500 mb-1">Department</label>
+        <input id="department" class="input-pink" /></div>
+      <div><label class="block text-sm text-gray-500 mb-1">Position</label>
+        <input id="position" class="input-pink" /></div>
+      <div><label class="block text-sm text-gray-500 mb-1">Salary</label>
+        <input id="salary" type="number" min="0" class="input-pink" /></div>
+      <div><label class="block text-sm text-gray-500 mb-1">Joining Date</label>
+        <input id="joining_date" type="date" class="input-pink" /></div>
+      <div class="md:col-span-2 flex gap-3 justify-end pt-2">
+        <button type="button" id="cancelBtn" class="btn btn-soft">Cancel</button>
+        <button id="saveBtn" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

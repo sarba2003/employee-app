@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login - Employee Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/common.js"></script>
+</head>
+<body class="flex items-center justify-center p-4">
+  <div class="blob w-72 h-72 bg-emerald-300 -top-16 -left-16"></div>
+  <div class="blob w-80 h-80 bg-teal-200 bottom-0 right-0" style="animation-delay:-4s"></div>
+
+  <form id="authForm" class="card fade-up p-8 w-full max-w-sm space-y-4" novalidate>
+    <div class="text-center">
+      <div class="mx-auto mb-3 w-14 h-14 rounded-2xl grid place-items-center text-2xl text-white"
+           style="background:linear-gradient(135deg,#10b981,#059669)">👥</div>
+      <h1 id="title" class="text-2xl font-bold text-emerald-700">Welcome Back</h1>
+      <p id="subtitle" class="text-sm text-gray-500">Log in to manage your employees</p>
+    </div>
+
+    <input id="email" type="email" placeholder="Email address" autocomplete="email" class="input-pink" />
+
+    <div class="relative">
+      <input id="password" type="password" placeholder="Password" autocomplete="current-password" class="input-pink pr-12" />
+      <button type="button" id="togglePw" class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-emerald-500">Show</button>
+    </div>
+
+    <button id="submitBtn" class="btn btn-primary w-full">Login</button>
+
+    <p class="text-sm text-center text-gray-500">
+      <span id="toggleText">No account?</span>
+      <button type="button" id="toggleBtn" class="text-emerald-600 font-medium hover:underline">Sign up</button>
+    </p>
+  </form>
+
+  <script>
+    let sb, isSignup = false
+    const $ = (id) => document.getElementById(id)
+
+    ;(async () => {
+      try {
+        sb = await getSupabase()
+        const { data: { session } } = await sb.auth.getSession()
+        if (session) location.href = '/'
+      } catch (err) {
+        toast('error', 'Could not connect to the server. Check your .env settings.')
+      }
+    })()
+
+    $('togglePw').onclick = () => {
+      const show = $('password').type === 'password'
+      $('password').type = show ? 'text' : 'password'
+      $('togglePw').textContent = show ? 'Hide' : 'Show'
+    }
+
+    $('toggleBtn').onclick = () => {
+      isSignup = !isSignup
+      $('title').textContent = isSignup ? 'Create Account' : 'Welcome Back'
+      $('subtitle').textContent = isSignup ? 'Sign up to get started' : 'Log in to manage your employees'
+      $('submitBtn').textContent = isSignup ? 'Sign Up' : 'Login'
+      $('toggleText').textContent = isSignup ? 'Already have an account?' : 'No account?'
+      $('toggleBtn').textContent = isSignup ? 'Login' : 'Sign up'
+      $('password').autocomplete = isSignup ? 'new-password' : 'current-password'
+    }
+
+    function fail(message) {
+      toast('error', message)
+      const f = $('authForm')
+      f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake')
+    }
+
+    $('authForm').onsubmit = async (e) => {
+      e.preventDefault()
+      const email = $('email').value.trim()
+      const password = $('password').value
+
+      if (!email) return fail('Please enter your email address.')
+      if (!/^\S+@\S+\.\S+$/.test(email)) return fail('Please enter a valid email address.')
+      if (!password) return fail('Please enter your password.')
+      if (isSignup && password.length < 6) return fail('Password must be at least 6 characters.')
+      if (!sb) return fail('Still connecting. Try again in a moment.')
+
+      const btn = $('submitBtn')
+      setLoading(btn, true, isSignup ? 'Creating account...' : 'Logging in...')
+
+      try {
+        const creds = { email, password }
+        const { data, error } = isSignup
+          ? await sb.auth.signUp(creds)
+          : await sb.auth.signInWithPassword(creds)
+
+        if (error) throw error
+
+        // Supabase returns a user with no identities when the email already exists
+        if (isSignup && data.user && data.user.identities && data.user.identities.length === 0) {
+          throw new Error('User already registered')
+        }
+
+        if (!data.session) {
+          setLoading(btn, false)
+          return toast('info', 'Account created! Check your email to confirm it, then log in.', 6000)
+        }
+
+        toast('success', isSignup ? 'Account created! Welcome aboard 🎉' : 'Login successful! Redirecting...')
+        setTimeout(() => (location.href = '/'), 1000)
+      } catch (err) {
+        setLoading(btn, false)
+        fail(friendlyError(err))
+      }
+    }
+  </script>
+</body>
+</html>
